@@ -85,7 +85,7 @@
 
     <div class="buttons">
       <button id="btn60" class="active">1:00</button>
-      <button id="btn90">1:30</button>
+      <button id="btn80">1:20</button>
     </div>
 
     <button class="reset" id="resetBtn">RESET</button>
@@ -102,7 +102,7 @@
 
   const display = document.getElementById("time");
   const btn60 = document.getElementById("btn60");
-  const btn90 = document.getElementById("btn90");
+  const btn80 = document.getElementById("btn80");
   const resetBtn = document.getElementById("resetBtn");
 
   function formatTime(sec) {
@@ -119,20 +119,20 @@
   function playSoftBeep() {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-    for (let i = 0; i < 2; i++) { // 2 beep
+    for (let i = 0; i < 2; i++) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
       osc.type = "sine";
-      osc.frequency.value = 450;   // tono leggermente più grave
-      gain.gain.value = 0.2;       // volume basso
+      osc.frequency.value = 450;
+      gain.gain.value = 0.2;
 
       osc.connect(gain);
       gain.connect(ctx.destination);
 
-      const startTime = ctx.currentTime + i * 0.35; // 0.35s tra beep
+      const startTime = ctx.currentTime + i * 0.35;
       osc.start(startTime);
-      osc.stop(startTime + 0.3); // beep più lungo, morbido
+      osc.stop(startTime + 0.3);
     }
   }
 
@@ -161,10 +161,12 @@
     duration = sec;
     remaining = sec;
     update();
+
     btn60.classList.remove("active");
-    btn90.classList.remove("active");
+    btn80.classList.remove("active");
+
     if (sec === 60) btn60.classList.add("active");
-    if (sec === 90) btn90.classList.add("active");
+    if (sec === 80) btn80.classList.add("active");
   }
 
   function resetTimer() {
@@ -176,7 +178,7 @@
 
   display.addEventListener("click", toggleTimer);
   btn60.addEventListener("click", () => setTimer(60));
-  btn90.addEventListener("click", () => setTimer(90));
+  btn80.addEventListener("click", () => setTimer(80));
   resetBtn.addEventListener("click", resetTimer);
 
   update();

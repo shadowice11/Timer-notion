@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Nothing Gym Timer</title>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      color: #fff;
+      height: 100%;
+      font-family: monospace;
+    }
+
+    .container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .time {
+      font-size: 96px;
+      letter-spacing: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    button {
+      background: none;
+      border: 1px solid #fff;
+      color: #fff;
+      padding: 8px 18px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      cursor: pointer;
+    }
+
+    button.active {
+      background: #fff;
+      color: #000;
+    }
+
+    button:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    .reset {
+      margin-top: 20px;
+      border: 1px solid #fff;
+      padding: 4px 12px;
+      font-size: 10px;
+      opacity: 0.7;
+    }
+
+    .reset:hover {
+      background: #fff;
+      color: #000;
+      opacity: 1;
+    }
+
+    .label {
+      margin-top: 16px;
+      font-size: 12px;
+      opacity: 0.6;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="time" id="time">01:00</div>
+
+    <div class="buttons">
+      <button id="btn60" class="active">1:00</button>
+      <button id="btn90">1:30</button>
+    </div>
+
+    <button class="reset" id="resetBtn">RESET</button>
+
+    <div class="label">TAP TIME TO START / PAUSE</div>
+
+  </div>
+
+<script>
+  let duration = 60;
+  let remaining = duration;
+  let running = false;
+  let interval = null;
+
+  const display = document.getElementById("time");
+  const btn60 = document.getElementById("btn60");
+  const btn90 = document.getElementById("btn90");
+  const resetBtn = document.getElementById("resetBtn");
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function update() {
+    display.textContent = formatTime(remaining);
+  }
+
+  // 🔊 Suono finale “Nothing OS style” alternativo
+  function playSoftBeep() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    for (let i = 0; i < 2; i++) { // 2 beep
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.value = 450;   // tono leggermente più grave
+      gain.gain.value = 0.2;       // volume basso
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      const startTime = ctx.currentTime + i * 0.35; // 0.35s tra beep
+      osc.start(startTime);
+      osc.stop(startTime + 0.3); // beep più lungo, morbido
+    }
+  }
+
+  function toggleTimer() {
+    if (!running) {
+      running = true;
+      interval = setInterval(() => {
+        if (remaining > 0) {
+          remaining--;
+          update();
+        } else {
+          clearInterval(interval);
+          running = false;
+          playSoftBeep();
+        }
+      }, 1000);
+    } else {
+      running = false;
+      clearInterval(interval);
+    }
+  }
+
+  function setTimer(sec) {
+    running = false;
+    clearInterval(interval);
+    duration = sec;
+    remaining = sec;
+    update();
+    btn60.classList.remove("active");
+    btn90.classList.remove("active");
+    if (sec === 60) btn60.classList.add("active");
+    if (sec === 90) btn90.classList.add("active");
+  }
+
+  function resetTimer() {
+    running = false;
+    clearInterval(interval);
+    remaining = duration;
+    update();
+  }
+
+  display.addEventListener("click", toggleTimer);
+  btn60.addEventListener("click", () => setTimer(60));
+  btn90.addEventListener("click", () => setTimer(90));
+  resetBtn.addEventListener("click", resetTimer);
+
+  update();
+</script>
+
+</body>
+</html>
